@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==69.5.1"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "yubi-challenge-5"
+version = "1.0.0"
+description = "Autonomous Portfolio Management System — Yubi Engineering Campus Challenge"
+requires-python = ">=3.11"
+
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "pytest==8.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
