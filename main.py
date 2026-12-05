@@ -1,5 +1,5 @@
 """
-Aegis — Autonomous Portfolio Management System
+BagHolderBot — Autonomous Portfolio Management System
 Entry point.
 """
 
@@ -9,7 +9,7 @@ from src.agents.orchestrator import Orchestrator
 
 def main() -> int:
     print("=" * 60)
-    print("  AEGIS — Autonomous Portfolio Management System")
+    print("  BagHolderBot — Autonomous Portfolio Management System")
     print("  Yubi Engineering Campus Challenge — Problem 5")
     print("=" * 60)
 

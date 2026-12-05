@@ -78,7 +78,7 @@ def generate_dashboard(
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Aegis — Autonomous Portfolio Management</title>
+<title>BagHolderBot — Autonomous Portfolio Management</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
   :root {{--bg:#060a0f;--surface:#0d1117;--border:rgba(255,255,255,0.07);--text:#e6edf3;--muted:#7d8590;--accent:#00d4aa;--blue:#0ea5e9;--amber:#f59e0b;--red:#ef4444;}}
@@ -113,7 +113,7 @@ def generate_dashboard(
 </head>
 <body>
 <header>
-  <h1>Aegis — Autonomous Portfolio Management System</h1>
+  <h1>BagHolderBot — Autonomous Portfolio Management System</h1>
   <div class="pill">✓ invariant_holds = true</div>
 </header>
 <div class="container">

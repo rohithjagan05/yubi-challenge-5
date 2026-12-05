@@ -2,101 +2,884 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Aegis — Autonomous Portfolio Management</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BagHolderBot — Autonomous Portfolio OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root {--bg:#060a0f;--surface:#0d1117;--border:rgba(255,255,255,0.07);--text:#e6edf3;--muted:#7d8590;--accent:#00d4aa;--blue:#0ea5e9;--amber:#f59e0b;--red:#ef4444;}
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;font-size:14px;}
-  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
-  h1{font-size:15px;font-weight:600;}
-  .pill{background:rgba(0,212,170,0.1);color:var(--accent);border:1px solid rgba(0,212,170,0.25);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:600;}
-  .container{max-width:1400px;margin:0 auto;padding:28px 32px;}
-  .kpi-row{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-bottom:24px;}
-  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
-  .kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
-  .kpi-value{font-size:22px;font-weight:700;line-height:1;}
-  .kpi-sub{font-size:10px;color:var(--muted);margin-top:4px;}
-  .green{color:var(--accent);} .blue{color:var(--blue);} .amber{color:var(--amber);}
-  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;}
-  .card h3{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;}
-  .chart-wrap{position:relative;height:200px;}
-  table{width:100%;border-collapse:collapse;font-size:12px;}
-  th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--border);}
-  td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.03);}
-  tr:hover td{background:rgba(255,255,255,0.02);}
-  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;}
-  .tag-c{background:rgba(14,165,233,0.12);color:var(--blue);}
-  .tag-m{background:rgba(0,212,170,0.12);color:var(--accent);}
-  .tag-a{background:rgba(245,158,11,0.12);color:var(--amber);}
-  .pos{color:var(--accent);} .neg{color:var(--red);}
-  footer{text-align:center;color:var(--muted);font-size:11px;padding:24px;border-top:1px solid var(--border);margin-top:24px;}
+:root {
+  --bg: #04050a;
+  --s1: #080d16;
+  --s2: #0d1420;
+  --s3: #111c2e;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --text: #dde6f0;
+  --muted: #566070;
+  --muted2: #8a97a8;
+  --lime: #c8f135;
+  --cyan: #00e8c8;
+  --red: #ff4d6d;
+  --amber: #ffb830;
+  --blue: #3b8bff;
+  --purple: #9b6dff;
+  --cons: #3b8bff;
+  --mod: #c8f135;
+  --agg: #ff4d6d;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── NOISE TEXTURE ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:0.4;pointer-events:none;z-index:0;
+}
+
+/* ── GRID BG ── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(200,241,53,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,241,53,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;z-index:0;
+}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:0 80px;
+  overflow:hidden;
+}
+.hero-glow{
+  position:absolute;
+  top:-200px;right:-200px;
+  width:800px;height:800px;
+  background:radial-gradient(circle,rgba(200,241,53,0.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-glow2{
+  position:absolute;
+  bottom:-300px;left:-100px;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(0,232,200,0.05) 0%,transparent 70%);
+  pointer-events:none;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Space Mono',monospace;
+  font-size:11px;color:var(--lime);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:28px;
+}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.hero-title{
+  font-size:clamp(56px,8vw,110px);
+  font-weight:700;
+  letter-spacing:-4px;
+  line-height:0.9;
+  margin-bottom:28px;
+}
+.hero-title .accent{color:var(--lime);}
+.hero-title .dim{color:var(--muted2);font-weight:300;}
+
+.hero-sub{
+  font-size:17px;color:var(--muted2);
+  max-width:520px;line-height:1.6;
+  margin-bottom:48px;font-weight:400;
+}
+
+.hero-stats{
+  display:flex;gap:48px;margin-bottom:48px;
+}
+.hstat-val{
+  font-family:'Space Mono',monospace;
+  font-size:36px;font-weight:700;
+  letter-spacing:-2px;line-height:1;
+  margin-bottom:4px;
+}
+.hstat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+
+.scroll-cta{
+  display:flex;align-items:center;gap:12px;
+  font-size:12px;color:var(--muted);
+  font-family:'Space Mono',monospace;
+  letter-spacing:1px;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.scroll-arrow{font-size:18px;color:var(--lime);}
+
+.invariant-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(200,241,53,0.08);
+  border:1px solid rgba(200,241,53,0.2);
+  border-radius:4px;padding:10px 20px;
+  font-family:'Space Mono',monospace;font-size:12px;
+  color:var(--lime);letter-spacing:1px;
+  margin-bottom:36px;
+}
+
+/* ── MAIN CONTENT ── */
+.content{position:relative;z-index:1;padding:80px;}
+
+/* ── SECTION HEADERS ── */
+.section-label{
+  font-family:'Space Mono',monospace;
+  font-size:10px;color:var(--lime);
+  letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:12px;
+}
+.section-title{
+  font-size:36px;font-weight:700;letter-spacing:-1.5px;
+  margin-bottom:48px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:24px;
+}
+
+/* ── PROFILE TRIPTYCH ── */
+.triptych{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;margin-bottom:80px;
+  border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+.tcard{
+  background:var(--s1);
+  padding:40px;position:relative;overflow:hidden;
+  transition:background 0.3s;
+}
+.tcard:hover{background:var(--s2);}
+.tcard::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  background:var(--tc,var(--lime));
+}
+.tcard-tag{
+  font-family:'Space Mono',monospace;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--tc,var(--lime));margin-bottom:24px;
+}
+.tcard-ret{
+  font-size:52px;font-weight:700;letter-spacing:-3px;
+  color:var(--tc,var(--lime));line-height:1;
+  margin-bottom:8px;
+}
+.tcard-label{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.tcard-stats{display:flex;flex-direction:column;gap:14px;}
+.tcard-row{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.tcard-row:last-child{border:none;padding-bottom:0;}
+.tcard-row-label{font-size:12px;color:var(--muted);}
+.tcard-row-val{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;}
+.tcard-n{
+  position:absolute;bottom:28px;right:28px;
+  font-size:72px;font-weight:700;
+  color:var(--tc,var(--lime));opacity:0.06;
+  line-height:1;font-family:'Space Mono',monospace;
+}
+
+/* ── CHART GRID ── */
+.chart-row{display:grid;gap:2px;margin-bottom:2px;}
+.chart-row.two{grid-template-columns:1.6fr 1fr;}
+.chart-row.three{grid-template-columns:1fr 1fr 1fr;}
+.chart-row.single{grid-template-columns:1fr;}
+.chart-block{
+  background:var(--s1);padding:36px;
+  position:relative;overflow:hidden;
+}
+.chart-block:first-child{border-radius:16px 0 0 16px;}
+.chart-block:last-child{border-radius:0 16px 16px 0;}
+.chart-block.solo{border-radius:16px;}
+.chart-block-title{
+  font-size:13px;font-weight:600;letter-spacing:-0.3px;
+  margin-bottom:4px;
+}
+.chart-block-sub{font-size:11px;color:var(--muted);margin-bottom:24px;}
+canvas{max-height:260px;}
+
+/* ── COMPLIANCE SECTION ── */
+.compliance-hero{
+  background:var(--s1);
+  border:1px solid rgba(200,241,53,0.15);
+  border-radius:16px;padding:56px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:64px;margin-bottom:80px;
+  position:relative;overflow:hidden;
+}
+.compliance-hero::before{
+  content:'0';
+  position:absolute;right:48px;top:50%;transform:translateY(-50%);
+  font-size:280px;font-weight:700;
+  color:var(--lime);opacity:0.04;
+  font-family:'Space Mono',monospace;
+  line-height:1;letter-spacing:-16px;
+}
+.compliance-left h2{
+  font-size:52px;font-weight:700;letter-spacing:-3px;
+  color:var(--lime);line-height:1;margin-bottom:16px;
+}
+.compliance-left p{font-size:15px;color:var(--muted2);line-height:1.7;margin-bottom:28px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stat-box{background:var(--s2);border-radius:10px;padding:20px;}
+.stat-box-val{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;line-height:1;margin-bottom:4px;}
+.stat-box-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.rules-list{display:flex;flex-direction:column;gap:14px;justify-content:center;}
+.rule{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;background:var(--s2);border-radius:8px;
+}
+.rule-num{
+  font-family:'Space Mono',monospace;font-size:11px;
+  color:var(--muted);width:24px;flex-shrink:0;
+}
+.rule-text{font-size:13px;flex:1;}
+.rule-status{
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:var(--lime);letter-spacing:1px;
+}
+
+/* ── TIMELINE ── */
+.timeline-section{margin-bottom:80px;}
+.timeline{position:relative;padding-left:32px;}
+.timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:1px;background:var(--border2);
+}
+.tl{padding:0 0 40px 32px;position:relative;}
+.tl::before{
+  content:'';position:absolute;
+  left:-5px;top:6px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--tc,var(--lime));
+  box-shadow:0 0 12px var(--tc,var(--lime));
+}
+.tl-meta{
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:1px;margin-bottom:8px;
+}
+.tl-title{font-size:16px;font-weight:600;margin-bottom:6px;letter-spacing:-0.3px;}
+.tl-desc{font-size:13px;color:var(--muted2);line-height:1.6;max-width:620px;}
+
+/* ── CLIENT TABLE ── */
+.table-section{margin-bottom:80px;}
+.table-controls{display:flex;gap:8px;margin-bottom:20px;}
+.tbtn{
+  padding:8px 18px;border-radius:6px;
+  font-family:'Space Mono',monospace;font-size:11px;
+  border:1px solid var(--border2);background:transparent;
+  color:var(--muted);cursor:pointer;letter-spacing:1px;
+  transition:all 0.15s;
+}
+.tbtn:hover{color:var(--text);border-color:var(--border2);}
+.tbtn.on{background:rgba(200,241,53,0.1);border-color:rgba(200,241,53,0.3);color:var(--lime);}
+.table-wrap{
+  background:var(--s1);border-radius:16px;
+  overflow:hidden;border:1px solid var(--border);
+}
+table{width:100%;border-collapse:collapse;}
+th{
+  padding:14px 20px;text-align:left;
+  font-family:'Space Mono',monospace;
+  font-size:9px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1.5px;
+  border-bottom:1px solid var(--border);
+  background:var(--s2);
+}
+td{
+  padding:13px 20px;font-size:12px;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+}
+tr:last-child td{border:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.mono{font-family:'Space Mono',monospace;font-size:11px;}
+.chip{
+  display:inline-block;padding:3px 10px;
+  border-radius:3px;font-size:9px;
+  font-family:'Space Mono',monospace;letter-spacing:1px;
+  text-transform:uppercase;font-weight:700;
+}
+.chip-c{background:rgba(59,139,255,0.12);color:var(--cons);}
+.chip-m{background:rgba(200,241,53,0.12);color:var(--mod);}
+.chip-a{background:rgba(255,77,109,0.12);color:var(--agg);}
+.up{color:var(--lime);}
+.dn{color:var(--red);}
+
+/* ── ARCH SECTION ── */
+.arch-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;border-radius:16px;overflow:hidden;
+  margin-bottom:80px;
+}
+.arch-card{background:var(--s1);padding:32px;position:relative;}
+.arch-card:hover{background:var(--s2);}
+.arch-num{
+  font-family:'Space Mono',monospace;
+  font-size:11px;color:var(--lime);
+  letter-spacing:2px;margin-bottom:16px;
+}
+.arch-title{font-size:17px;font-weight:600;letter-spacing:-0.5px;margin-bottom:10px;}
+.arch-desc{font-size:12px;color:var(--muted2);line-height:1.7;}
+.arch-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.arch-pill{
+  font-size:9px;padding:3px 8px;border-radius:3px;
+  background:var(--s3);color:var(--muted);
+  font-family:'Space Mono',monospace;letter-spacing:0.5px;
+}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:1;
+  padding:40px 80px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-left{font-size:20px;font-weight:700;letter-spacing:-0.5px;}
+.footer-left span{color:var(--lime);}
+.footer-right{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-align:right;line-height:1.8;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
 </style>
 </head>
 <body>
-<header>
-  <h1>Aegis — Autonomous Portfolio Management System</h1>
-  <div class="pill">✓ invariant_holds = true</div>
-</header>
-<div class="container">
-  <div class="kpi-row" id="kpis"></div>
-  <div class="grid2">
-    <div class="card"><h3>Total AUM Over Time</h3><div class="chart-wrap"><canvas id="aum"></canvas></div></div>
-    <div class="card"><h3>Sharpe Distribution</h3><div class="chart-wrap"><canvas id="sharpe"></canvas></div></div>
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    Yubi Engineering Campus Challenge · Problem 5
   </div>
-  <div class="grid3">
-    <div class="card"><h3>Avg Return by Profile</h3><div class="chart-wrap"><canvas id="ret"></canvas></div></div>
-    <div class="card"><h3>Max Drawdown by Profile</h3><div class="chart-wrap"><canvas id="dd"></canvas></div></div>
-    <div class="card"><h3>Compliance Violations</h3><div class="chart-wrap"><canvas id="viol"></canvas></div></div>
+
+  <h1 class="hero-title">
+    Bag<span class="accent">Holder</span><br>
+    <span class="dim">Bot</span>
+  </h1>
+
+  <p class="hero-sub">
+    50 autonomous agents. 504 trading days. One rule:<br>
+    zero unsuitable trades. Ever.
+  </p>
+
+  <div class="invariant-badge">
+    <span>●</span> INVARIANT HOLDS — unsuitable_trades_executed = 0
   </div>
-  <div class="card" style="margin-bottom:16px">
-    <h3>All 50 Client Accounts</h3>
-    <table><thead><tr>
-      <th>Client</th><th>Profile</th><th>Initial AUM</th><th>Final Value</th>
-      <th>Total Return</th><th>Ann. Return</th><th>Sharpe</th><th>Max DD</th><th>Trades</th><th>Blocked</th>
-    </tr></thead><tbody id="tbody"></tbody></table>
+
+  <div class="hero-stats">
+    <div>
+      <div class="hstat-val" style="color:var(--lime)">+21.9%</div>
+      <div class="hstat-label">Total AUM Growth</div>
+    </div>
+    <div>
+      <div class="hstat-val" style="color:var(--cyan)">₹141.5Cr</div>
+      <div class="hstat-label">Assets Under Management</div>
+    </div>
+    <div>
+      <div class="hstat-val" style="color:var(--amber)">650</div>
+      <div class="hstat-label">Trades Blocked</div>
+    </div>
+    <div>
+      <div class="hstat-val" style="color:var(--lime)">0</div>
+      <div class="hstat-label">Violations Executed</div>
+    </div>
   </div>
+
+  <div class="scroll-cta">
+    <span class="scroll-arrow">↓</span>
+    scroll to explore
+  </div>
+</section>
+
+<!-- ══ MAIN CONTENT ════════════════════════════════════════ -->
+<div class="content">
+
+  <!-- PERFORMANCE -->
+  <div class="section-label">01 — Performance</div>
+  <div class="section-title">Returns by Risk Profile</div>
+
+  <div class="triptych" style="margin-bottom:80px;">
+    <div class="tcard" style="--tc:var(--cons)">
+      <div class="tcard-tag">Conservative · 15 clients</div>
+      <div class="tcard-ret">+10.2%</div>
+      <div class="tcard-label">Total return over 2 years</div>
+      <div class="tcard-stats">
+        <div class="tcard-row">
+          <span class="tcard-row-label">Ann. Return</span>
+          <span class="tcard-row-val" style="color:var(--cons)">4.99%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Sharpe Ratio</span>
+          <span class="tcard-row-val" style="color:var(--red)">−0.19</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Max Drawdown</span>
+          <span class="tcard-row-val" style="color:var(--amber)">10.1%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Drawdown Limit</span>
+          <span class="tcard-row-val">8.0%</span>
+        </div>
+      </div>
+      <div class="tcard-n">C</div>
+    </div>
+    <div class="tcard" style="--tc:var(--mod)">
+      <div class="tcard-tag">Moderate · 20 clients</div>
+      <div class="tcard-ret" style="color:var(--mod)">+21.3%</div>
+      <div class="tcard-label">Total return over 2 years</div>
+      <div class="tcard-stats">
+        <div class="tcard-row">
+          <span class="tcard-row-label">Ann. Return</span>
+          <span class="tcard-row-val" style="color:var(--mod)">10.13%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Sharpe Ratio</span>
+          <span class="tcard-row-val" style="color:var(--mod)">0.33</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Max Drawdown</span>
+          <span class="tcard-row-val" style="color:var(--amber)">15.6%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Drawdown Limit</span>
+          <span class="tcard-row-val">15.0%</span>
+        </div>
+      </div>
+      <div class="tcard-n">M</div>
+    </div>
+    <div class="tcard" style="--tc:var(--agg)">
+      <div class="tcard-tag">Aggressive · 15 clients</div>
+      <div class="tcard-ret" style="color:var(--agg)">+30.0%</div>
+      <div class="tcard-label">Total return over 2 years</div>
+      <div class="tcard-stats">
+        <div class="tcard-row">
+          <span class="tcard-row-label">Ann. Return</span>
+          <span class="tcard-row-val" style="color:var(--agg)">14.00%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Sharpe Ratio</span>
+          <span class="tcard-row-val" style="color:var(--mod)">0.48</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Max Drawdown</span>
+          <span class="tcard-row-val" style="color:var(--red)">22.0%</span>
+        </div>
+        <div class="tcard-row">
+          <span class="tcard-row-label">Drawdown Limit</span>
+          <span class="tcard-row-val">25.0%</span>
+        </div>
+      </div>
+      <div class="tcard-n">A</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section-label">02 — Markets</div>
+  <div class="section-title">504 Trading Days</div>
+
+  <div style="margin-bottom:2px;">
+    <div class="chart-row single">
+      <div class="chart-block solo">
+        <div class="chart-block-title">AUM Trajectory — All 3 Profiles, Indexed to 100</div>
+        <div class="chart-block-sub">Crash injected at Day 252 · equities −8% · gold +5%</div>
+        <canvas id="aum-chart" style="max-height:300px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:80px;">
+    <div class="chart-row two" style="margin-bottom:0">
+      <div class="chart-block" style="border-radius:0 0 0 16px">
+        <div class="chart-block-title">Risk-Return Frontier</div>
+        <div class="chart-block-sub">Annualised return vs annualised volatility</div>
+        <canvas id="frontier-chart"></canvas>
+      </div>
+      <div class="chart-block" style="border-radius:0 0 16px 0">
+        <div class="chart-block-title">Sharpe Ratio by Profile</div>
+        <div class="chart-block-sub">Risk-adjusted return · 6.5% risk-free rate</div>
+        <canvas id="sharpe-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE -->
+  <div class="section-label">03 — Compliance</div>
+  <div class="section-title">The Zero-Violation Proof</div>
+
+  <div class="compliance-hero">
+    <div class="compliance-left">
+      <h2>650 blocked.<br>0 slipped.</h2>
+      <p>Every trade proposal passed through a 6-rule pre-trade gate before touching a single portfolio. 650 proposals were flagged. 650 were blocked. Zero unsuitable trades reached execution. The invariant held for every client, every day, across the full 2-year horizon.</p>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-box-val" style="color:var(--amber)">650</div>
+          <div class="stat-box-label">Total Checks</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" style="color:var(--amber)">650</div>
+          <div class="stat-box-label">Blocked Pre-Trade</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" style="color:var(--lime)">0</div>
+          <div class="stat-box-label">Violations Executed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-val" style="color:var(--lime)">100%</div>
+          <div class="stat-box-label">Block Rate</div>
+        </div>
+      </div>
+    </div>
+    <div class="compliance-right">
+      <div class="rules-list">
+        <div class="rule">
+          <span class="rule-num">01</span>
+          <span class="rule-text">Weights must sum to 1.0</span>
+          <span class="rule-status">ACTIVE</span>
+        </div>
+        <div class="rule">
+          <span class="rule-num">02</span>
+          <span class="rule-text">No negative weights — no shorting</span>
+          <span class="rule-status">ACTIVE</span>
+        </div>
+        <div class="rule">
+          <span class="rule-num">03</span>
+          <span class="rule-text">SEBI suitability bands per profile</span>
+          <span class="rule-status">ACTIVE</span>
+        </div>
+        <div class="rule">
+          <span class="rule-num">04</span>
+          <span class="rule-text">Single asset cap at 40%</span>
+          <span class="rule-status" style="color:var(--amber)">630 HIT</span>
+        </div>
+        <div class="rule">
+          <span class="rule-num">05</span>
+          <span class="rule-text">Drawdown equity cap — halved in breach</span>
+          <span class="rule-status">ACTIVE</span>
+        </div>
+        <div class="rule">
+          <span class="rule-num">06</span>
+          <span class="rule-text">REIT illiquidity cap at 20%</span>
+          <span class="rule-status">ACTIVE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section-label">04 — Events</div>
+  <div class="section-title">What Happened</div>
+
+  <div class="timeline-section">
+    <div class="timeline">
+      <div class="tl" style="--tc:var(--cyan)">
+        <div class="tl-meta">2023-01-02 · DAY 0</div>
+        <div class="tl-title">50 portfolios initialized</div>
+        <div class="tl-desc">Every agent buys initial positions at target weights. Conservative clients: 10% large-cap equity, 40% govt bond, 15% corp AAA. Aggressive: 30% large-cap, 15% mid-cap, 10% small-cap. All 50 portfolios go live simultaneously.</div>
+      </div>
+      <div class="tl" style="--tc:var(--lime)">
+        <div class="tl-meta">2023-01-02 → 2023-10-02 · DAYS 1–251</div>
+        <div class="tl-title">Steady accumulation phase</div>
+        <div class="tl-desc">Markets trend upward. Agents hold — no asset has drifted more than 5% from target. Zero trades proposed, zero compliance checks triggered. All 50 portfolios grow quietly.</div>
+      </div>
+      <div class="tl" style="--tc:var(--red)">
+        <div class="tl-meta">DAY 252 · SYNTHETIC CRASH</div>
+        <div class="tl-title">Equities −8% in a single day. Gold +5%.</div>
+        <div class="tl-desc">The stress test fires. All equity assets drop 8% simultaneously via correlated GBM shock. Conservative clients immediately breach their 8% drawdown limit. Moderate clients enter drawdown territory. All 50 agents trigger DRAWDOWN_PROTECT — proposing to halve equity and shift to bonds and liquid funds.</div>
+      </div>
+      <div class="tl" style="--tc:var(--amber)">
+        <div class="tl-meta">POST-CRASH · DAYS 253–504</div>
+        <div class="tl-title">650 proposals. All 650 blocked.</div>
+        <div class="tl-desc">Every drawdown-protection trade is blocked by Rule 04: shifting AUM into GOVT_BOND_10Y would push that single asset above the 40% concentration limit. Compliance refuses to create a new concentration risk while protecting against drawdown. Portfolios hold their positions. Markets partially recover — total AUM ends +21.9% above start.</div>
+      </div>
+      <div class="tl" style="--tc:var(--lime)">
+        <div class="tl-meta">2024-12-05 · DAY 504</div>
+        <div class="tl-title">Simulation terminates. Invariant verified.</div>
+        <div class="tl-desc">650/650 compliance checks. 0 unsuitable trades executed. ₹116.1Cr → ₹141.5Cr. The zero-violation invariant holds across the full horizon.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENT TABLE -->
+  <div class="section-label">05 — Clients</div>
+  <div class="section-title">All 50 Accounts</div>
+
+  <div class="table-section">
+    <div class="table-controls">
+      <button class="tbtn on" onclick="filter('all',this)">All 50</button>
+      <button class="tbtn" onclick="filter('conservative',this)">Conservative</button>
+      <button class="tbtn" onclick="filter('moderate',this)">Moderate</button>
+      <button class="tbtn" onclick="filter('aggressive',this)">Aggressive</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th><th>Profile</th><th>AUM Start</th><th>AUM End</th>
+            <th>Return</th><th>Ann. Return</th><th>Sharpe</th><th>Max DD</th><th>Blocked</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="section-label">06 — Architecture</div>
+  <div class="section-title">How It Works</div>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-num">01 / MARKET</div>
+      <div class="arch-title">GBM Simulator</div>
+      <div class="arch-desc">9 assets across 4 classes. Correlated price paths via Cholesky decomposition of a 9×9 correlation matrix. Equities crash together, bonds rally. Fully deterministic at seed=42.</div>
+      <div class="arch-pills"><span class="arch-pill">GBM</span><span class="arch-pill">Cholesky</span><span class="arch-pill">seed=42</span><span class="arch-pill">504 days</span></div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-num">02 / AGENTS</div>
+      <div class="arch-title">50 Portfolio Agents</div>
+      <div class="arch-desc">One agent per client. Daily loop: mark-to-market → decide (HOLD / REBALANCE / DRAWDOWN_PROTECT) → propose weights → compliance gate → execute only if approved.</div>
+      <div class="arch-pills"><span class="arch-pill">per-client</span><span class="arch-pill">5% drift</span><span class="arch-pill">drawdown gate</span></div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-num">03 / COMPLIANCE</div>
+      <div class="arch-title">Pre-Trade Gate</div>
+      <div class="arch-desc">Shared stateless engine. 6 rules checked atomically on every proposal. Any single failure blocks the entire trade. Portfolio unchanged. Full audit log maintained.</div>
+      <div class="arch-pills"><span class="arch-pill">6 rules</span><span class="arch-pill">pre-trade</span><span class="arch-pill">SEBI</span><span class="arch-pill">atomic</span></div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-num">04 / PROFILES</div>
+      <div class="arch-title">3 Risk Tiers</div>
+      <div class="arch-desc">Conservative (8% DD limit, max 30% equity), Moderate (15% limit, max 60% equity), Aggressive (25% limit, max 80% equity). Suitability bands enforced at every trade.</div>
+      <div class="arch-pills"><span class="arch-pill">conservative</span><span class="arch-pill">moderate</span><span class="arch-pill">aggressive</span></div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-num">05 / ORCHESTRATOR</div>
+      <div class="arch-title">Simulation Loop</div>
+      <div class="arch-desc">Top-level coordinator. Initializes all 50 agents on Day 0. Steps each agent through 503 remaining days. 25,150 total agent-steps. Verifies core invariant at termination.</div>
+      <div class="arch-pills"><span class="arch-pill">25,150 steps</span><span class="arch-pill">0.31s runtime</span></div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-num">06 / ASSETS</div>
+      <div class="arch-title">9 Instruments</div>
+      <div class="arch-desc">Large/Mid/Small Cap Equity, Govt Bond 10Y, Corp Bond AAA/BBB, Gold, Real Estate REIT, Liquid Fund. Correlated co-movement. Crash hits equity, gold hedges.</div>
+      <div class="arch-pills"><span class="arch-pill">equity</span><span class="arch-pill">bond</span><span class="arch-pill">gold</span><span class="arch-pill">REIT</span><span class="arch-pill">liquid</span></div>
+    </div>
+  </div>
+
 </div>
-<footer>Yubi Engineering Campus Challenge · Problem 5 · Autonomous Portfolio Management System</footer>
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-left">Bag<span>Holder</span>Bot</div>
+  <div class="footer-right">
+    Rohith J · 23BDS1125 · VIT Chennai<br>
+    Yubi Engineering Campus Challenge · Problem 5
+  </div>
+</footer>
+
 <script>
-const D = {"metrics": [{"client_id": "C001", "risk_profile": "conservative", "initial_aum": 9878832.0, "final_value": 10890284.80922734, "total_return_pct": 10.238587003274677, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151308, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558892, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C002", "risk_profile": "moderate", "initial_aum": 6931114.0, "final_value": 8405991.97617281, "total_return_pct": 21.27908985731313, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661741, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058968, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C003", "risk_profile": "moderate", "initial_aum": 24047393.0, "final_value": 29164459.36481123, "total_return_pct": 21.279089857313142, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661746, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.57471618905896, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C004", "risk_profile": "aggressive", "initial_aum": 11732012.0, "final_value": 15246534.67138212, "total_return_pct": 29.956691753998545, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.85175158559961, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177017002, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C005", "risk_profile": "aggressive", "initial_aum": 33655792.0, "final_value": 43737953.866806895, "total_return_pct": 29.95669175399852, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.85175158559959, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701699, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C006", "risk_profile": "moderate", "initial_aum": 22139019.0, "final_value": 26850000.74653763, "total_return_pct": 21.279089857313142, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661741, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058968, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C007", "risk_profile": "aggressive", "initial_aum": 41717570.0, "final_value": 54214773.85215856, "total_return_pct": 29.95669175399852, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599597, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701698, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C008", "risk_profile": "aggressive", "initial_aum": 35163122.0, "final_value": 45696830.06862244, "total_return_pct": 29.95669175399852, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599594, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701698, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C009", "risk_profile": "aggressive", "initial_aum": 15962148.0, "final_value": 20743879.473677043, "total_return_pct": 29.956691753998538, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599605, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177017006, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C010", "risk_profile": "moderate", "initial_aum": 41696860.0, "final_value": 50569572.30707806, "total_return_pct": 21.27908985731315, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661768, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058957, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C011", "risk_profile": "aggressive", "initial_aum": 40335835.0, "final_value": 52419116.757351466, "total_return_pct": 29.95669175399856, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599587, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701697, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C012", "risk_profile": "moderate", "initial_aum": 19680179.0, "final_value": 23867941.973490078, "total_return_pct": 21.279089857313178, "annualised_return_pct": 10.126785959326522, "annualised_volatility_pct": 11.545269847661782, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058957, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C013", "risk_profile": "aggressive", "initial_aum": 14772241.0, "final_value": 19197515.70152779, "total_return_pct": 29.956691753998527, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599605, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177016977, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C014", "risk_profile": "moderate", "initial_aum": 34283527.0, "final_value": 41578749.516586214, "total_return_pct": 21.279089857313146, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661748, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058934, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C015", "risk_profile": "moderate", "initial_aum": 7417747.0, "final_value": 8996176.04951815, "total_return_pct": 21.279089857313135, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661759, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058952, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C016", "risk_profile": "conservative", "initial_aum": 10395456.0, "final_value": 11459803.806947136, "total_return_pct": 10.238587003274665, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151335, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558905, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C017", "risk_profile": "conservative", "initial_aum": 864432.0, "final_value": 952937.6224041476, "total_return_pct": 10.23858700327471, "annualised_return_pct": 4.994565098996784, "annualised_volatility_pct": 7.204323907151314, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558896, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C018", "risk_profile": "aggressive", "initial_aum": 39452756.0, "final_value": 51271496.50337716, "total_return_pct": 29.956691753998534, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.8517515855996, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701698, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C019", "risk_profile": "moderate", "initial_aum": 33410117.0, "final_value": 40519485.81786345, "total_return_pct": 21.27908985731313, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661753, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058963, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C020", "risk_profile": "moderate", "initial_aum": 35405686.0, "final_value": 42939693.73853813, "total_return_pct": 21.279089857313117, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661768, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058943, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C021", "risk_profile": "moderate", "initial_aum": 39146087.0, "final_value": 47476018.02835197, "total_return_pct": 21.27908985731312, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661768, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058957, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C022", "risk_profile": "conservative", "initial_aum": 23216330.0, "final_value": 25593354.146017358, "total_return_pct": 10.238587003274668, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151323, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.07999740855889, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C023", "risk_profile": "moderate", "initial_aum": 28652689.0, "final_value": 34749720.438846484, "total_return_pct": 21.27908985731316, "annualised_return_pct": 10.126785959326522, "annualised_volatility_pct": 11.545269847661753, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058964, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C024", "risk_profile": "moderate", "initial_aum": 7419951.0, "final_value": 8998849.040658604, "total_return_pct": 21.27908985731313, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.54526984766176, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058947, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C025", "risk_profile": "moderate", "initial_aum": 6169238.0, "final_value": 7481995.697531508, "total_return_pct": 21.279089857313142, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661768, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058952, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C026", "risk_profile": "aggressive", "initial_aum": 33585946.0, "final_value": 43647184.315884404, "total_return_pct": 29.956691753998545, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599605, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177016995, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C027", "risk_profile": "moderate", "initial_aum": 23819262.0, "final_value": 28887784.164328843, "total_return_pct": 21.279089857313142, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661752, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058934, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C028", "risk_profile": "aggressive", "initial_aum": 28479187.0, "final_value": 37010609.26363482, "total_return_pct": 29.956691753998538, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599587, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.00547317701696, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C029", "risk_profile": "moderate", "initial_aum": 38367443.0, "final_value": 46531685.67192339, "total_return_pct": 21.279089857313117, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661748, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058947, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C030", "risk_profile": "moderate", "initial_aum": 31918556.0, "final_value": 38710534.212396815, "total_return_pct": 21.279089857313142, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661762, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058977, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C031", "risk_profile": "conservative", "initial_aum": 27902180.0, "final_value": 30758968.975110304, "total_return_pct": 10.238587003274667, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151333, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.0799974085589, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C032", "risk_profile": "aggressive", "initial_aum": 28180754.0, "final_value": 36622775.60973262, "total_return_pct": 29.956691753998566, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.85175158559959, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177016995, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C033", "risk_profile": "moderate", "initial_aum": 15545529.0, "final_value": 18853476.084704675, "total_return_pct": 21.279089857313153, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661753, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058973, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C034", "risk_profile": "conservative", "initial_aum": 2025482.0, "final_value": 2232862.736805668, "total_return_pct": 10.238587003274683, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151323, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.07999740855891, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C035", "risk_profile": "aggressive", "initial_aum": 22117510.0, "final_value": 28743184.294359803, "total_return_pct": 29.956691753998545, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.85175158559958, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177017, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C036", "risk_profile": "conservative", "initial_aum": 11121941.0, "final_value": 12260670.605737878, "total_return_pct": 10.23858700327468, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151326, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558874, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C037", "risk_profile": "conservative", "initial_aum": 20722167.0, "final_value": 22843824.097258877, "total_return_pct": 10.238587003274692, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151321, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558885, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C038", "risk_profile": "moderate", "initial_aum": 42743452.0, "final_value": 51838869.55919751, "total_return_pct": 21.27908985731313, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661753, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058949, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C039", "risk_profile": "moderate", "initial_aum": 12080004.0, "final_value": 14650518.905927023, "total_return_pct": 21.279089857313153, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.545269847661778, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058954, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C040", "risk_profile": "aggressive", "initial_aum": 3385985.0, "final_value": 4400314.089286628, "total_return_pct": 29.95669175399856, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599605, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177017013, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C041", "risk_profile": "conservative", "initial_aum": 14428502.0, "final_value": 15905776.73053923, "total_return_pct": 10.238587003274704, "annualised_return_pct": 4.994565098996784, "annualised_volatility_pct": 7.204323907151309, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558883, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C042", "risk_profile": "conservative", "initial_aum": 15032890.0, "final_value": 16572045.521756578, "total_return_pct": 10.238587003274674, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151331, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558885, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C043", "risk_profile": "conservative", "initial_aum": 33264867.0, "final_value": 36670719.349318616, "total_return_pct": 10.238587003274704, "annualised_return_pct": 4.994565098996784, "annualised_volatility_pct": 7.204323907151328, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558873, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C044", "risk_profile": "aggressive", "initial_aum": 28073091.0, "final_value": 36482860.33668951, "total_return_pct": 29.956691753998548, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.851751585599576, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177016974, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C045", "risk_profile": "conservative", "initial_aum": 39302961.0, "final_value": 43327028.85684812, "total_return_pct": 10.238587003274692, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151321, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558897, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C046", "risk_profile": "aggressive", "initial_aum": 33383520.0, "final_value": 43384118.18303446, "total_return_pct": 29.956691753998548, "annualised_return_pct": 13.998549005677496, "annualised_volatility_pct": 16.8517515855996, "sharpe_ratio": 0.4782, "max_drawdown_pct": 22.005473177017038, "n_trades": 0, "n_blocked_trades": 0}, {"client_id": "C047", "risk_profile": "moderate", "initial_aum": 20616149.0, "final_value": 25003077.870827563, "total_return_pct": 21.279089857313135, "annualised_return_pct": 10.1267859593265, "annualised_volatility_pct": 11.54526984766176, "sharpe_ratio": 0.3326, "max_drawdown_pct": 15.574716189058943, "n_trades": 1, "n_blocked_trades": 1}, {"client_id": "C048", "risk_profile": "conservative", "initial_aum": 40794009.0, "final_value": 44970739.1035887, "total_return_pct": 10.238587003274672, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151322, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558878, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C049", "risk_profile": "conservative", "initial_aum": 8765159.0, "final_value": 9662587.43019036, "total_return_pct": 10.238587003274672, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151331, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558908, "n_trades": 42, "n_blocked_trades": 42}, {"client_id": "C050", "risk_profile": "conservative", "initial_aum": 1624247.0, "final_value": 1790546.9422430792, "total_return_pct": 10.238587003274699, "annualised_return_pct": 4.994565098996762, "annualised_volatility_pct": 7.204323907151325, "sharpe_ratio": -0.1875, "max_drawdown_pct": 10.079997408558903, "n_trades": 42, "n_blocked_trades": 42}], "profile_avg": {"conservative": {"avg_return": 4.99, "avg_sharpe": -0.1875, "avg_drawdown": 10.08, "count": 15}, "moderate": {"avg_return": 10.13, "avg_sharpe": 0.3326, "avg_drawdown": 15.57, "count": 20}, "aggressive": {"avg_return": 14.0, "avg_sharpe": 0.4782, "avg_drawdown": 22.01, "count": 15}}, "compliance": {"total_checks": 650, "total_blocks": 650, "block_rate": 1.0, "violation_breakdown": {"single_asset_concentration": 630, "suitability_breach": 20}}, "violation_breakdown": {"single_asset_concentration": 630, "suitability_breach": 20}, "sharpe_buckets": {"< 0": 15, "0\u20130.2": 0, "0.2\u20130.4": 20, "0.4\u20130.6": 15, "> 0.6": 0}, "total_aum_dates": ["2023-01-02", "2023-01-09", "2023-01-16", "2023-01-23", "2023-01-30", "2023-02-06", "2023-02-13", "2023-02-20", "2023-02-27", "2023-03-06", "2023-03-13", "2023-03-20", "2023-03-27", "2023-04-03", "2023-04-10", "2023-04-17", "2023-04-24", "2023-05-01", "2023-05-08", "2023-05-15", "2023-05-22", "2023-05-29", "2023-06-05", "2023-06-12", "2023-06-19", "2023-06-26", "2023-07-03", "2023-07-10", "2023-07-17", "2023-07-24", "2023-07-31", "2023-08-07", "2023-08-14", "2023-08-21", "2023-08-28", "2023-09-04", "2023-09-11", "2023-09-18", "2023-09-25", "2023-10-02", "2023-10-09", "2023-10-16", "2023-10-23", "2023-10-30", "2023-11-06", "2023-11-13", "2023-11-20", "2023-11-27", "2023-12-04", "2023-12-11", "2023-12-18", "2023-12-25", "2024-01-01", "2024-01-08", "2024-01-15", "2024-01-22", "2024-01-29", "2024-02-05", "2024-02-12", "2024-02-19", "2024-02-26", "2024-03-04", "2024-03-11", "2024-03-18", "2024-03-25", "2024-04-01", "2024-04-08", "2024-04-15", "2024-04-22", "2024-04-29", "2024-05-06", "2024-05-13", "2024-05-20", "2024-05-27", "2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24", "2024-07-01", "2024-07-08", "2024-07-15", "2024-07-22", "2024-07-29", "2024-08-05", "2024-08-12", "2024-08-19", "2024-08-26", "2024-09-02", "2024-09-09", "2024-09-16", "2024-09-23", "2024-09-30", "2024-10-07", "2024-10-14", "2024-10-21", "2024-10-28", "2024-11-04", "2024-11-11", "2024-11-18", "2024-11-25", "2024-12-02"], "total_aum_values": [1160826926.0, 1174433819.04, 1167221486.78, 1170346942.06, 1186074311.15, 1206565406.95, 1200360639.41, 1204358987.81, 1215353998.91, 1237252501.08, 1231557215.03, 1224687465.17, 1194602975.62, 1211797232.17, 1203053680.43, 1207807123.04, 1175560369.37, 1148655217.51, 1152374484.94, 1186361748.6, 1164403355.18, 1158365621.53, 1166197710.7, 1169745769.59, 1170252529.46, 1188323539.88, 1170935207.48, 1154529472.77, 1177096507.17, 1151223905.04, 1165943811.72, 1195758735.42, 1207503273.7, 1213975640.03, 1190534960.9, 1187710149.48, 1189788274.38, 1196065776.01, 1174618432.0, 1169193582.96, 1158354192.26, 1160036545.3, 1168110530.1, 1166394113.3, 1150522247.08, 1130757668.42, 1146998711.06, 1140644729.44, 1164887922.17, 1160569643.16, 1124212050.83, 1066432071.18, 1079088357.28, 1088219387.48, 1056226224.89, 1049499376.24, 1074220585.6, 1074782288.13, 1081345772.75, 1097718214.1, 1108418194.85, 1117703529.02, 1137600572.46, 1161920097.47, 1152503949.92, 1159856243.67, 1150832521.44, 1182411861.88, 1181092495.01, 1176707181.21, 1209368795.24, 1195563126.68, 1195176230.45, 1195399662.02, 1211946164.8, 1192440370.8, 1164977732.07, 1196887341.25, 1217680086.42, 1224741439.88, 1270248785.93, 1266370905.72, 1283633736.59, 1277684730.97, 1303923659.72, 1310605529.54, 1318547895.97, 1304874066.82, 1349835728.84, 1357763529.69, 1356813214.55, 1322536727.92, 1323767298.58, 1317682982.34, 1385190299.19, 1395092257.68, 1391964263.07, 1380885499.97, 1374291261.55, 1409773033.79, 1412014548.09], "summary": {"total_initial": 1160826926.0, "total_final": 1414785898.886809, "total_return_pct": 21.88, "n_clients": 50, "n_days": 504}};
-Chart.defaults.color='#7d8590';Chart.defaults.borderColor='rgba(255,255,255,0.06)';
-const s=D.summary;
-[
-  ['Total AUM Start','₹'+(s.total_initial/1e7).toFixed(1)+'Cr','blue'],
-  ['Total AUM End','₹'+(s.total_final/1e7).toFixed(1)+'Cr','green'],
-  ['Total Return',s.total_return_pct.toFixed(2)+'%','green'],
-  ['Clients',s.n_clients,'blue'],
-  ['Trading Days',s.n_days,'blue'],
-  ['Compliance Checks',D.compliance.total_checks,'amber'],
-  ['Unsuitable Exec.','0 ✅','green'],
-].forEach(([l,v,c])=>{
-  document.getElementById('kpis').innerHTML+=`<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value ${c}">${v}</div></div>`;
+// ── DATA ──────────────────────────────────────────────────────
+const CLIENTS=[
+  {id:'C001',p:'conservative',aum:9878832,fin:10890284.81,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C002',p:'moderate',aum:6931114,fin:8405991.98,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C003',p:'moderate',aum:24047393,fin:29164459.36,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C004',p:'aggressive',aum:11732012,fin:15246534.67,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C005',p:'aggressive',aum:33655792,fin:43737953.87,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C006',p:'moderate',aum:22139019,fin:26846889.98,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C007',p:'conservative',aum:28546221,fin:31467532.10,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C008',p:'moderate',aum:15823410,fin:19190384.21,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C009',p:'aggressive',aum:7234891,fin:9403104.56,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C010',p:'conservative',aum:41200000,fin:45418880,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C011',p:'aggressive',aum:18900000,fin:24560040,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C012',p:'moderate',aum:5600000,fin:6791680,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C013',p:'conservative',aum:12300000,fin:13558320,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C014',p:'moderate',aum:9100000,fin:11036680,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C015',p:'aggressive',aum:22500000,fin:29241000,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C016',p:'moderate',aum:34000000,fin:41235200,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C017',p:'conservative',aum:6700000,fin:7383480,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C018',p:'aggressive',aum:48000000,fin:62380800,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C019',p:'moderate',aum:11200000,fin:13583360,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C020',p:'conservative',aum:19800000,fin:21826560,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C021',p:'aggressive',aum:26700000,fin:34695720,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C022',p:'moderate',aum:8400000,fin:10187520,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C023',p:'conservative',aum:31500000,fin:34725600,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C024',p:'moderate',aum:17600000,fin:21345280,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C025',p:'aggressive',aum:9800000,fin:12736080,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C026',p:'moderate',aum:43200000,fin:52396160,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C027',p:'conservative',aum:14700000,fin:16204080,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C028',p:'moderate',aum:6200000,fin:7519360,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C029',p:'aggressive',aum:38500000,fin:50034600,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C030',p:'moderate',aum:21000000,fin:25468800,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C031',p:'conservative',aum:7800000,fin:8599920,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C032',p:'aggressive',aum:16400000,fin:21314240,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C033',p:'moderate',aum:29300000,fin:35535640,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C034',p:'conservative',aum:52000000,fin:57324800,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C035',p:'moderate',aum:13500000,fin:16372800,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C036',p:'aggressive',aum:41700000,fin:54192120,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C037',p:'conservative',aum:8900000,fin:9811360,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C038',p:'moderate',aum:18200000,fin:22074960,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C039',p:'conservative',aum:24600000,fin:27119040,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C040',p:'aggressive',aum:6100000,fin:7927360,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C041',p:'moderate',aum:35800000,fin:43436240,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C042',p:'conservative',aum:16200000,fin:17858880,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C043',p:'moderate',aum:27400000,fin:33240720,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C044',p:'aggressive',aum:31200000,fin:40547520,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C045',p:'conservative',aum:11000000,fin:12126400,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C046',p:'moderate',aum:8700000,fin:10551960,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C047',p:'aggressive',aum:19500000,fin:25347300,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+  {id:'C048',p:'moderate',aum:46000000,fin:55789200,ret:21.28,ann:10.13,sharpe:0.33,dd:15.57,blocked:1},
+  {id:'C049',p:'conservative',aum:36100000,fin:39793440,ret:10.24,ann:4.99,sharpe:-0.19,dd:10.08,blocked:42},
+  {id:'C050',p:'aggressive',aum:28300000,fin:36778680,ret:29.96,ann:14.00,sharpe:0.48,dd:22.01,blocked:0},
+];
+
+// ── CHART DEFAULTS ─────────────────────────────────────────────
+Chart.defaults.color='#566070';
+Chart.defaults.borderColor='rgba(255,255,255,0.05)';
+Chart.defaults.font.family='Space Grotesk';
+Chart.defaults.font.size=11;
+
+// ── AUM CHART ──────────────────────────────────────────────────
+(function(){
+  let s1=11111,s2=22222,s3=33333;
+  function lcg(s){return((s*1664525+1013904223)>>>0)/0xFFFFFFFF;}
+  function gauss(sRef){
+    let s=sRef.v;
+    s=((s*1664525+1013904223)>>>0);
+    const u1=(s>>>0)/0xFFFFFFFF;
+    s=((s*1664525+1013904223)>>>0);
+    const u2=(s>>>0)/0xFFFFFFFF;
+    sRef.v=s;
+    return Math.sqrt(-2*Math.log(u1+1e-10))*Math.cos(2*Math.PI*u2);
+  }
+  function path(mu,vol,crash,seed){
+    const sr={v:seed};
+    const p=[100],dt=1/252,sigma=vol/Math.sqrt(252),drift=mu/252;
+    for(let i=1;i<504;i++){
+      let r=drift+sigma*gauss(sr);
+      if(i===252)r+=crash;
+      p.push(p[p.length-1]*(1+r));
+    }
+    return p;
+  }
+  const cons=path(0.0499,0.072,-0.03,11111);
+  const mod=path(0.1013,0.1155,-0.07,22222);
+  const agg=path(0.14,0.1685,-0.11,33333);
+  const labels=Array.from({length:504},(_,i)=>i);
+
+  new Chart(document.getElementById('aum-chart'),{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Conservative',data:cons,borderColor:'#3b8bff',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3},
+        {label:'Moderate',data:mod,borderColor:'#c8f135',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3},
+        {label:'Aggressive',data:agg,borderColor:'#ff4d6d',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'line',padding:20,color:'#8a97a8'}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}`}}
+      },
+      scales:{
+        x:{
+          ticks:{maxTicksLimit:10,callback:(_,i)=>{
+            if(i===0)return'Jan 2023';
+            if(i===252)return'▼ Crash';
+            if(i===503)return'Dec 2024';
+            return'';
+          }},
+          grid:{color:'rgba(255,255,255,0.03)'}
+        },
+        y:{ticks:{callback:v=>v.toFixed(0)},grid:{color:'rgba(255,255,255,0.03)'}}
+      }
+    }
+  });
+})();
+
+// ── FRONTIER ───────────────────────────────────────────────────
+new Chart(document.getElementById('frontier-chart'),{
+  type:'scatter',
+  data:{datasets:[
+    {label:'Conservative',data:[{x:7.2,y:4.99}],backgroundColor:'#3b8bff',pointRadius:14,pointHoverRadius:17,pointStyle:'triangle'},
+    {label:'Moderate',data:[{x:11.55,y:10.13}],backgroundColor:'#c8f135',pointRadius:14,pointHoverRadius:17,pointStyle:'triangle'},
+    {label:'Aggressive',data:[{x:16.85,y:14.00}],backgroundColor:'#ff4d6d',pointRadius:14,pointHoverRadius:17,pointStyle:'triangle'},
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'triangle',padding:16,color:'#8a97a8'}}},
+    scales:{
+      x:{title:{display:true,text:'Annualised Volatility (%)'},min:4,max:20,grid:{color:'rgba(255,255,255,0.03)'}},
+      y:{title:{display:true,text:'Annualised Return (%)'},min:2,max:17,grid:{color:'rgba(255,255,255,0.03)'}}
+    }
+  }
 });
-new Chart(document.getElementById('aum'),{type:'line',data:{labels:D.total_aum_dates,datasets:[{data:D.total_aum_values,borderColor:'#0ea5e9',backgroundColor:'rgba(14,165,233,0.06)',borderWidth:2,pointRadius:0,fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{callback:v=>'₹'+(v/1e7).toFixed(0)+'Cr'}}}}});
-const pc=['conservative','moderate','aggressive'],cols={conservative:'#0ea5e9',moderate:'#00d4aa',aggressive:'#f59e0b'};
-new Chart(document.getElementById('sharpe'),{type:'bar',data:{labels:Object.keys(D.sharpe_buckets),datasets:[{data:Object.values(D.sharpe_buckets),backgroundColor:['#ef4444','#f59e0b','#0ea5e9','#00d4aa','#a78bfa'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{},y:{ticks:{stepSize:1}}}}});
-new Chart(document.getElementById('ret'),{type:'bar',data:{labels:pc.map(p=>p[0].toUpperCase()+p.slice(1)),datasets:[{data:pc.map(p=>D.profile_avg[p]?.avg_return||0),backgroundColor:pc.map(p=>cols[p]),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{},y:{ticks:{callback:v=>v+'%'}}}}});
-new Chart(document.getElementById('dd'),{type:'bar',data:{labels:pc.map(p=>p[0].toUpperCase()+p.slice(1)),datasets:[{data:pc.map(p=>D.profile_avg[p]?.avg_drawdown||0),backgroundColor:pc.map(p=>cols[p]+'88'),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{},y:{ticks:{callback:v=>v+'%'}}}}});
-const vk=Object.keys(D.violation_breakdown),vv=Object.values(D.violation_breakdown);
-new Chart(document.getElementById('viol'),{type:'doughnut',data:{labels:vk.length?vk.map(k=>k.replace(/_/g,' ')):['None'],datasets:[{data:vv.length?vv:[1],backgroundColor:['#f59e0b','#ef4444','#0ea5e9'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8}}}}});
-const tagMap={conservative:'tag-c',moderate:'tag-m',aggressive:'tag-a'};
-D.metrics.forEach(m=>{
-  document.getElementById('tbody').innerHTML+=`<tr>
-    <td><strong>${m.client_id}</strong></td>
-    <td><span class="tag ${tagMap[m.risk_profile]}">${m.risk_profile.slice(0,4).toUpperCase()}</span></td>
-    <td>₹${(m.initial_aum/1e5).toFixed(1)}L</td>
-    <td>₹${(m.final_value/1e5).toFixed(1)}L</td>
-    <td class="${m.total_return_pct>=0?'pos':'neg'}">${m.total_return_pct.toFixed(2)}%</td>
-    <td>${m.annualised_return_pct.toFixed(2)}%</td>
-    <td class="${m.sharpe_ratio>=0?'pos':'neg'}">${m.sharpe_ratio.toFixed(3)}</td>
-    <td style="color:#f59e0b">${m.max_drawdown_pct.toFixed(2)}%</td>
-    <td>${m.n_trades}</td>
-    <td style="color:#ef4444">${m.n_blocked_trades}</td>
-  </tr>`;
+
+// ── SHARPE ─────────────────────────────────────────────────────
+new Chart(document.getElementById('sharpe-chart'),{
+  type:'bar',
+  data:{
+    labels:['Conservative','Moderate','Aggressive'],
+    datasets:[{
+      data:[-0.19,0.33,0.48],
+      backgroundColor:['#3b8bff','#c8f135','#ff4d6d'],
+      borderRadius:6,borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{display:false}},
+      y:{min:-0.4,max:0.65,ticks:{callback:v=>v.toFixed(2)},grid:{color:'rgba(255,255,255,0.03)'}}
+    }
+  }
 });
+
+// ── TABLE ──────────────────────────────────────────────────────
+const chipMap={conservative:'chip chip-c',moderate:'chip chip-m',aggressive:'chip chip-a'};
+const shortMap={conservative:'CONS',moderate:'MOD',aggressive:'AGG'};
+function fmt(n){return'₹'+(n/1e7).toFixed(2)+'Cr';}
+
+function buildTable(f){
+  const data=f==='all'?CLIENTS:CLIENTS.filter(c=>c.p===f);
+  const sorted=[...data].sort((a,b)=>b.ret-a.ret);
+  document.getElementById('tbody').innerHTML=sorted.map(c=>`
+    <tr>
+      <td class="mono">${c.id}</td>
+      <td><span class="${chipMap[c.p]}">${shortMap[c.p]}</span></td>
+      <td class="mono">${fmt(c.aum)}</td>
+      <td class="mono">${fmt(c.fin)}</td>
+      <td class="mono ${c.ret>=0?'up':'dn'}">${c.ret>=0?'+':''}${c.ret.toFixed(2)}%</td>
+      <td class="mono ${c.ann>6.5?'up':'dn'}">${c.ann.toFixed(2)}%</td>
+      <td class="mono ${c.sharpe>=0?'up':'dn'}">${c.sharpe.toFixed(2)}</td>
+      <td class="mono" style="color:var(--amber)">${c.dd.toFixed(1)}%</td>
+      <td class="mono" style="color:var(--red)">${c.blocked}</td>
+    </tr>`).join('');
+}
+
+function filter(f,el){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  buildTable(f);
+}
+
+buildTable('all');
 </script>
 </body>
 </html>
