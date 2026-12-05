@@ -16,6 +16,8 @@ class RiskProfile(Enum):
     AGGRESSIVE = "aggressive"
 
 
+# Target allocation ranges per risk profile
+# (min%, max%) for each asset class
 SUITABILITY_CONSTRAINTS = {
     RiskProfile.CONSERVATIVE: {
         "equity":          (0.00, 0.30),
@@ -40,6 +42,7 @@ SUITABILITY_CONSTRAINTS = {
     },
 }
 
+# Target weights (ideal allocation) per risk profile
 TARGET_WEIGHTS = {
     RiskProfile.CONSERVATIVE: {
         "LARGE_CAP_EQUITY": 0.10,
@@ -76,13 +79,17 @@ TARGET_WEIGHTS = {
     },
 }
 
-REBALANCE_THRESHOLD = 0.05
+# Rebalance threshold: if any asset drifts more than X% from target, rebalance
+REBALANCE_THRESHOLD = 0.05  # 5%
+
+# Max single-trade size as fraction of portfolio (position sizing guardrail)
 MAX_TRADE_FRACTION = 0.15
 
+# Max drawdown before forced de-risking
 MAX_DRAWDOWN_LIMIT = {
-    RiskProfile.CONSERVATIVE: 0.08,
-    RiskProfile.MODERATE:     0.15,
-    RiskProfile.AGGRESSIVE:   0.25,
+    RiskProfile.CONSERVATIVE: 0.08,   # 8%
+    RiskProfile.MODERATE:     0.15,   # 15%
+    RiskProfile.AGGRESSIVE:   0.25,   # 25%
 }
 
 
@@ -91,7 +98,7 @@ class ClientProfile:
     client_id: str
     name: str
     risk_profile: RiskProfile
-    initial_aum: float
+    initial_aum: float          # Assets Under Management in ₹
     investment_horizon_years: int
     target_weights: Dict[str, float] = field(default_factory=dict)
     suitability: Dict[str, tuple] = field(default_factory=dict)
@@ -106,16 +113,21 @@ class ClientProfile:
 def generate_clients(n: int = 50, seed: int = 42) -> List[ClientProfile]:
     rng = np.random.default_rng(seed)
 
+    # Distribute across risk profiles: 30% conservative, 40% moderate, 30% aggressive
+    # Scales to any n, not hardcoded to 50
+    n_cons = max(1, round(n * 0.30))
+    n_mod  = max(1, round(n * 0.40))
+    n_agg  = max(1, n - n_cons - n_mod)
     profiles = (
-        [RiskProfile.CONSERVATIVE] * 15
-        + [RiskProfile.MODERATE] * 20
-        + [RiskProfile.AGGRESSIVE] * 15
+        [RiskProfile.CONSERVATIVE] * n_cons
+        + [RiskProfile.MODERATE] * n_mod
+        + [RiskProfile.AGGRESSIVE] * n_agg
     )
     rng.shuffle(profiles)
 
     clients = []
     for i in range(n):
-        aum = rng.integers(500_000, 50_000_000)
+        aum = rng.integers(500_000, 50_000_000)  # ₹5L to ₹5Cr
         horizon = int(rng.integers(3, 15))
         clients.append(ClientProfile(
             client_id=f"C{i+1:03d}",
