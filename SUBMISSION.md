@@ -51,7 +51,7 @@ The system produces a self-contained HTML dashboard (`results/dashboard.html`) w
 - **Architecture grid** — 6 tiles explaining GBM, agents, compliance gate, profiles, orchestrator, assets
 
 A live hosted version of the dashboard is available at:
-**https://claude.ai/artifact/UcQdRfLPVyk93JiDwxabUB**
+(https://statuesque-fenglisu-626db1.netlify.app/)
 
 ---
 
