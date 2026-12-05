@@ -4,7 +4,7 @@
 **Candidate Name:** Rohith J
 **Institution & Roll Identifier:** VIT Chennai | 23BDS1125
 **GitHub Repository Link:** https://github.com/rohithjagan05/yubi-challenge-5
-**Target Commit Hash:** 3813a4cfc1abe42828d1cf63dd6f2077bed15327
+**Target Commit Hash:** bd0b50e795f6b4bf4e7b00c57cd91afa11d32ef3
 
 ---
 
@@ -40,18 +40,15 @@ The system produces a self-contained HTML dashboard (`results/dashboard.html`) w
 
 **Dashboard sections:**
 
-- **Hero** — Total AUM growth, 50 clients, 0 violations, 650 blocked trades
-- **Performance triptych** — Conservative, Moderate, Aggressive profile cards with real return/Sharpe/drawdown figures
-- **AUM trajectory chart** — 504-day paths for all 3 profiles, crash annotated at Day 252
-- **Risk-return frontier** — Scatter plot of annualised vol vs return per profile
-- **Sharpe ratio bars** — Conservative (−0.19), Moderate (0.33), Aggressive (0.48)
-- **Compliance section** — "650 blocked. 0 slipped." with all 6 rules listed
-- **Event timeline** — Narrative of key simulation events day by day
-- **50-client table** — Filterable by profile, all accounts with AUM in/out, return, Sharpe, drawdown, blocked count
-- **Architecture grid** — 6 tiles explaining GBM, agents, compliance gate, profiles, orchestrator, assets
+- **KPI strip** — Total AUM start/end, total return, compliance checks, unsuitable trades executed (always 0)
+- **AUM trajectory chart** — Total portfolio value across all 504 trading days, showing the crash dip at Day 252 and recovery
+- **Sharpe distribution** — Bar chart bucketing all 50 clients by Sharpe ratio range
+- **Profile comparison** — Avg annualised return and avg max drawdown side-by-side for conservative / moderate / aggressive
+- **Compliance violations** — Doughnut chart of blocked trade types (concentration risk vs suitability breach)
+- **Client table** — All 50 accounts with initial AUM, final value, total return, Sharpe, max drawdown, trades proposed and blocked
 
-A live hosted version of the dashboard is available at:
-(https://statuesque-fenglisu-626db1.netlify.app/)
+A live hosted version of the dashboard (built from real simulation output) is available at:
+**https://statuesque-fenglisu-626db1.netlify.app/**
 
 ---
 
@@ -90,7 +87,7 @@ Orchestrator (top-level coordinator)
 
 ---
 
-## 4. Invariants, Concurrency & Edge Conditions
+## 5. Invariants, Concurrency & Edge Conditions
 
 **System invariants guaranteed:**
 
@@ -112,7 +109,7 @@ Orchestrator (top-level coordinator)
 
 ---
 
-## 5. Empirical Benchmarks & Performance Metrics
+## 6. Empirical Benchmarks & Performance Metrics
 
 Environment: Python 3.11, single-threaded, commodity hardware.
 
@@ -126,30 +123,30 @@ Environment: Python 3.11, single-threaded, commodity hardware.
 | Avg annualised return | ~9.75% |
 | Avg Sharpe ratio | ~0.22 |
 | Avg max drawdown | ~15.86% |
-| Total AUM growth | Rs.116.1Cr to Rs.141.5Cr (+21.88%) |
+| Total AUM growth | ₹1.16Cr → ₹1.41Cr (+21.88%) |
 
 All numbers are deterministic across runs (seed=42).
 
 ---
 
-## 6. Trade-Off Analysis & Scalability Limits
+## 7. Trade-Off Analysis & Scalability Limits
 
 **Architectural trade-offs:**
 
 - **GBM vs empirical returns**: GBM is analytically clean but underestimates fat tails. At production scale, replace with regime-switching models or historical bootstrap.
 - **Shared ComplianceEngine**: Stateless and thread-safe by design. Scales to parallel agents without modification.
-- **In-memory storage**: Trade logs and daily values held in-process. At 10x scale (500 clients, 5-year horizon), move to append-only database (SQLite or Postgres).
+- **In-memory storage**: Trade logs and daily values held in-process. At 10× scale (500 clients, 5-year horizon), move to append-only database (SQLite or Postgres).
 
-**Bottlenecks at 10x scale:**
-- Price simulation: still O(n_days x n_assets) — fast. No bottleneck.
-- Agent loop: O(n_clients x n_days) — parallelisable with `concurrent.futures.ProcessPoolExecutor`. Each agent is fully independent.
+**Bottlenecks at 10× scale:**
+- Price simulation: still O(n_days × n_assets) — fast. No bottleneck.
+- Agent loop: O(n_clients × n_days) — parallelisable with `concurrent.futures.ProcessPoolExecutor`. Each agent is fully independent.
 - Results aggregation: O(n_clients) — trivial.
 
-**Proposed 10x remediation**: Parallelize the agent loop across CPU cores. Expected speedup: linear with core count.
+**Proposed 10× remediation**: Parallelize the agent loop across CPU cores. Expected speedup: linear with core count.
 
 ---
 
-## 7. AI Assistance Audit Log
+## 8. AI Assistance Audit Log
 
 **LLM tools used:** Claude (Anthropic) for code generation and architecture scaffolding.
 
